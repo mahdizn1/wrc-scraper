@@ -32,7 +32,7 @@ A Scrapy-based pipeline for scraping legal documents from the Irish Workplace Re
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/mahdizn1/wrc-scraper.git
 cd workplace-relations-scraper
 
 # Install uv if not already installed
