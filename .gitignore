@@ -23,4 +23,4 @@ demo/files/
 debug_*.py
 connection.html
 
-logs/
+logs/.env
