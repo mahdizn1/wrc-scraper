@@ -1,0 +1,55 @@
+services:
+  # 1. MongoDB Service (Metadata Storage)
+  mongo:
+    image: mongo:7
+    container_name: wrc_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - scraper_network
+
+  # 2. MinIO Service (Object/File Storage - S3 Compatible)
+  minio:
+    image: quay.io/minio/minio
+    container_name: wrc_minio
+    restart: always
+    user: "root:root"
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # API Port (for Python script)
+      - "9001:9001" # Console Port (for Browser)
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    networks:
+      - scraper_network
+
+  # 3. Create buckets automatically on startup (Optional helper)
+  createbuckets:
+    image: quay.io/minio/mc
+    depends_on:
+      - minio
+    networks:
+      - scraper_network
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc config host add myminio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      /usr/bin/mc mb myminio/${MINIO_BUCKET_LANDING};
+      /usr/bin/mc mb myminio/${MINIO_BUCKET_TRANSFORMED};
+      exit 0;
+      "
+
+volumes:
+  mongo_data:
+  minio_data:
+
+networks:
+  scraper_network:

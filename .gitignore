@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# IDE / OS cruft
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Demo outputs
+demo/*.json
+demo/files/
+
+# Local debug artifacts
+debug_*.py
+connection.html
+
+logs/
